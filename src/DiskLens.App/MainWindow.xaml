@@ -920,6 +920,11 @@
                             </Border>
                         </Grid>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button x:Name="WorkbenchCleanupSelectionButton" Margin="8,0,0,0" Padding="12,8"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    Command="{Binding BeginCustomCleanupSelectionCommand}" Content="{loc:Text 批量加入清理清单}"
+                                    ToolTip="{loc:Text 点选要加入清理清单的文件或文件夹}"
+                                    Visibility="{Binding HasScanResult, Converter={StaticResource BoolToVisibilityConverter}}" />
                             <Button x:Name="WorkbenchScanReportButton" Margin="8,0,0,0" Padding="12,8"
                                     Style="{StaticResource SubtleButtonStyle}" Command="{Binding OpenScanReportCommand}"
                                     Content="{loc:Text s347}" ToolTip="{loc:Text s486}"
@@ -981,6 +986,18 @@
                         </StackPanel>
                     </Grid>
 
+                    <WrapPanel x:Name="CleanupSelectionBar" Grid.Row="2" Margin="2,0,2,10"
+                               HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Visibility="{Binding IsCustomCleanupSelectionMode, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Margin="0,0,12,0" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"
+                                   Text="{loc:Bind CustomCleanupSelectionCount, Format=s673}" />
+                        <Button Margin="0,0,6,0" Padding="12,7" Content="{loc:Text 加入清单}"
+                                Style="{StaticResource SubtleButtonStyle}" Command="{Binding SaveCustomCleanupSelectionCommand}" />
+                        <Button Padding="10,7" Content="{loc:Text 取消}" Style="{StaticResource InlineActionButtonStyle}"
+                                Command="{Binding CancelCustomCleanupSelectionCommand}" />
+                    </WrapPanel>
+
                     <Border x:Name="TreemapTarget"
                             Grid.Row="3"
                             Background="{DynamicResource SurfaceBackgroundBrush}"
@@ -1007,6 +1024,8 @@
                                                       ReanalysisSelectionRevision="{Binding ReanalysisSelectionRevision}"
                                                       ReanalysisSelectedPaths="{Binding ReanalysisSelectedPaths}"
                                                       ToggleReanalysisSelectionCommand="{Binding ToggleReanalysisSelectionCommand}"
+                                                      CustomCleanupSelectedPaths="{Binding CustomCleanupSelectedPaths}"
+                                                      ToggleCustomCleanupSelectionCommand="{Binding ToggleCustomCleanupSelectionCommand}"
                                                       ZoomIntoCommand="{Binding ZoomIntoNodeCommand}"
                                                       ScanNavigationBlockedCommand="{Binding ShowScanNavigationNoticeCommand}"
                                                       IsScanning="{Binding IsScanning}"
@@ -1047,6 +1066,7 @@
 
                     <controls:HomeLandingControl x:Name="HomeLanding" Grid.RowSpan="4" Panel.ZIndex="1"
                                                   StartScanCommand="{Binding ScanCommand}"
+                                                  SafeCleanupRequested="SafeCleanup_OnRequested"
                                                   BrowseFolderCommand="{Binding BrowseFolderFromHomeCommand}">
                         <controls:HomeLandingControl.Style>
                             <Style TargetType="controls:HomeLandingControl">

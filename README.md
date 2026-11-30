@@ -12,7 +12,7 @@ Windows 10 / 11 · x64 · 非商业用途免费
 
 </div>
 
-> **当前版本：1.1.5（2026-11-28）。** [Windows x64 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-Setup-1.1.5-x64.exe) · [免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-1.1.5-win-x64.zip) · [官网](https://disklens.site/) · [更新日志](CHANGELOG.md)。[1.0.0 预览版](https://github.com/kxdyh/Disklens/releases/tag/v2026.11.06-preview) 仍可从历史发行下载。
+> **当前版本 1.1.6（2026-11-30）。** [Windows x64 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe) · [免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip) · [官网](https://disklens.site/) · [更新日志](CHANGELOG.md)。[1.0.0 预览版](https://github.com/kxdyh/Disklens/releases/tag/v2026.11.06-preview) 仍可从历史发行下载。
 
 ![DiskLens 云端经验用途标签、逐层浏览与悬浮详情演示](assets/demos/cloud-experience-labels.gif)
 
@@ -29,6 +29,7 @@ DiskLens 将文件与文件夹的磁盘占用绘制为矩形方块。先找到�
 | 多任务扫描 | 最多同时运行 3 个扫描任务，通过顶部标签切换查看 |
 | 分层浏览与分页 | 每层优先呈现前 50 项，其余项目通过分页继续查看 |
 | 专注视图 | 将空间图切换到全屏专注浏览，减少界面干扰 |
+| 一键安全清理 | 检查常见缓存、临时文件与日志，从空间地图批量保存常用清理路径 |
 | 日夜主题 | 按使用习惯选择浅色或深色界面 |
 | 可选 AI 分析 | 配置自己的 DeepSeek 或 OpenAI 兼容服务，主动发起辅助分析 |
 
@@ -52,12 +53,14 @@ DiskLens 将文件与文件夹的磁盘占用绘制为矩形方块。先找到�
 
 ## 下载与开始使用
 
-1. 下载 [DiskLens 1.1.5 Windows x64 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-Setup-1.1.5-x64.exe)或[免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-1.1.5-win-x64.zip)，也可从 [官网](https://disklens.site/#download) 下载。
+1. 下载 [DiskLens 1.1.6 Windows x64 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe)或[免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip)，也可从 [官网](https://disklens.site/#download) 下载。
 2. 关闭正在运行的 DiskLens，再运行安装包。使用 ZIP 时，请完整解压后运行其中的 `DiskLens.App.exe`，无需安装。
 3. 选择要扫描的磁盘或文件夹，等待扫描完成后逐层浏览占用情况。
 4. 如需 AI 辅助分析，在设置中配置自己的服务地址、模型和 API Key，再主动发起分析。
 
 如果安装包因浏览器安全提示无法下载，可下载 ZIP 压缩包，完整解压后运行。
+
+在首页打开「一键安全清理」，查看检查结果并勾选要处理的项目。在空间地图点「批量加入清理清单」可保存常用路径。以后打开清理窗口时，原路径上类型一致的项目会自动勾选。确认后才执行清理，清单随同一 Windows 用户的应用数据保留。
 
 发布包适用于 Windows 10 / 11 x64，已包含运行环境。共享经验默认关闭；[共享经验说明](SHARED-EXPERIENCE.md) 介绍了匹配范围、隐私和开启方式。
 

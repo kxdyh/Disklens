@@ -16,9 +16,19 @@ public sealed partial class MainWindowViewModel
     private bool _automaticRefreshApplying;
     private bool _automaticRefreshDisposed;
     private int _automaticRefreshBatchCount;
+    private readonly HashSet<string> _cleanupChanges = new(StringComparer.Ordinal);
 
     public bool IsAutomaticallyRefreshing => _automaticRefreshRunning;
     public int AutomaticRefreshBatchCount => _automaticRefreshBatchCount;
+
+    internal void QueueCleanupRefresh(IReadOnlyList<string> paths)
+    {
+        if (_isDisposed || _automaticRefreshDisposed || ScanRoot is not { } root) return;
+        var prefix = root.Path.TrimEnd('\\', '/') + '\\';
+        foreach (var path in paths)
+            if (path.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) _cleanupChanges.Add(prefix + path[prefix.Length..]);
+        if (_cleanupChanges.Count > 0) _directoryChangeMonitor?.RequestCurrentDirectoryCheck();
+    }
 
     private void InitializeAutomaticRefresh()
     {
@@ -40,6 +50,7 @@ public sealed partial class MainWindowViewModel
         }
         EnsureAutomaticRefreshMonitor();
         _directoryChangeMonitor?.SetActive(true);
+        if (_cleanupChanges.Count > 0) _directoryChangeMonitor?.RequestCurrentDirectoryCheck();
         _directoryChangeMonitor?.ResumePending();
         if (_directoryChangeMonitor?.IsWatching == false)
         {
@@ -116,6 +127,7 @@ public sealed partial class MainWindowViewModel
         if (ScanRoot is not { } originalRoot) return;
         var batch = monitor.TakeBatch();
         if (batch.Entries.Count == 0 && !batch.NeedsCurrentDirectoryCheck) return;
+        var cleanupChanges = _cleanupChanges.ToArray();
         var cancellation = new CancellationTokenSource();
         _automaticRefreshCancellation = cancellation;
         _refreshCancellation = cancellation;
@@ -126,7 +138,8 @@ public sealed partial class MainWindowViewModel
             monitor.TryStartWatcher();
             if (!monitor.IsWatching) _automaticRefreshFallbackTimer?.Start();
             var service = new DirectoryRefreshService(_scanner);
-            IEnumerable<DirectoryEntryChange> changes = batch.Entries;
+            IEnumerable<DirectoryEntryChange> changes = batch.Entries.Concat(
+                cleanupChanges.Select(path => new DirectoryEntryChange(path, ReadSubtree: true)));
             if (batch.NeedsCurrentDirectoryCheck && GetRefreshTarget() is { } target)
                 changes = changes.Concat(await service.ReadCurrentDirectoryEntriesAsync(target, cancellation.Token).ConfigureAwait(true));
             var result = await service.RefreshEntriesAsync(originalRoot, _scanNodeIndex, changes, CreateScanOptions(), cancellation.Token).ConfigureAwait(true);
@@ -138,6 +151,7 @@ public sealed partial class MainWindowViewModel
             if (!CanFinishRefresh(cancellation)) { monitor.Requeue(batch); return; }
             if (result.HasChangesFrom(originalRoot) && !ReferenceEquals(ScanRoot, result.Root))
             { monitor.Requeue(batch); return; }
+            _cleanupChanges.ExceptWith(cleanupChanges);
             _automaticRefreshBatchCount++;
             OnPropertyChanged(nameof(AutomaticRefreshBatchCount));
             // Routine synchronization stays quiet; preserve the user's current status.
@@ -165,6 +179,7 @@ public sealed partial class MainWindowViewModel
         PropertyChanged -= AutomaticRefresh_OnStateChanged;
         _automaticRefreshFallbackTimer?.Stop();
         _automaticRefreshFallbackTimer = null;
+        _cleanupChanges.Clear();
         _directoryChangeMonitor?.Dispose();
         _directoryChangeMonitor = null;
         _automaticRefreshCancellation?.Cancel();

@@ -1,0 +1,123 @@
+<Window x:Class="DiskLens.App.SafeCleanupWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:DiskLens.App.Localization"
+        Title="{loc:Text 一键安全清理}" Icon="pack://application:,,,/DiskLens.App;component/Resources/Brand/DiskLens.ico"
+        Width="820" Height="720" MinWidth="470" MinHeight="390" WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False" FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14"
+        UseLayoutRounding="True" SnapsToDevicePixels="True"
+        Background="{DynamicResource WindowBackgroundBrush}" Foreground="{DynamicResource PrimaryTextBrush}">
+    <Window.Resources>
+        <Style x:Key="CleanupButton" TargetType="Button">
+            <Setter Property="Padding" Value="14,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource CardSubtleBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".82"/></Trigger>
+                            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Surface" Property="Opacity" Value=".67"/></Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Surface" Property="Opacity" Value=".5"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="CleanupPrimaryButton" TargetType="Button" BasedOn="{StaticResource CleanupButton}">
+            <Setter Property="Background" Value="{DynamicResource PrimaryButtonBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryButtonTextBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20" TextElement.Foreground="{DynamicResource PrimaryTextBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <DockPanel Margin="0,0,0,16">
+            <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="{loc:Text 重新检查}" Style="{StaticResource CleanupButton}"
+                    VerticalAlignment="Center" Margin="12,0,0,0" Click="Refresh_OnClick"/>
+            <StackPanel>
+                <TextBlock Text="{loc:Text 一键安全清理}" FontSize="25" FontWeight="SemiBold"/>
+                <TextBlock x:Name="ScopeText" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
+            </StackPanel>
+        </DockPanel>
+        <Border Grid.Row="1" Padding="16,12" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1" CornerRadius="9">
+            <DockPanel>
+                <CheckBox x:Name="SelectAllCheckBox" DockPanel.Dock="Top" HorizontalAlignment="Left"
+                          Content="{loc:Text 全选}" Foreground="{DynamicResource PrimaryTextBrush}"
+                          Padding="3,3,0,3" Margin="0,0,0,8" Visibility="Collapsed" Click="SelectAll_OnClick"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,4,0,10"
+                               Foreground="{DynamicResource SecondaryTextBrush}" AutomationProperties.LiveSetting="Polite">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <ProgressBar x:Name="OperationProgress" Height="6" Margin="0,0,0,12" Visibility="Collapsed"
+                                 Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource ProgressTrackBrush}"
+                                 AutomationProperties.Name="{loc:Text 清理进度}"/>
+                    <StackPanel x:Name="GroupList">
+                        <TextBlock x:Name="CustomHeading" Text="{loc:Text 我的清理清单}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                        <ItemsControl x:Name="CustomItems"/>
+                        <TextBlock x:Name="RecommendedHeading" Text="{loc:Text 建议清理}" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,7"/>
+                        <ItemsControl x:Name="RecommendedItems"/>
+                        <TextBlock x:Name="OptionalHeading" Text="{loc:Text 按需清理}" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,7"/>
+                        <ItemsControl x:Name="OptionalItems"/>
+                        <TextBlock x:Name="ReviewHeading" Text="{loc:Text 查看占用}" FontSize="16" FontWeight="SemiBold" Margin="0,12,0,7"/>
+                        <ItemsControl x:Name="ReviewItems"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ResultPanel" Visibility="Collapsed">
+                        <TextBlock x:Name="ProcessedText" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="FreeSpaceText" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="SkippedText" Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                        <Expander x:Name="IssueList" Header="{loc:Text 查看跳过的文件}" Margin="0,9,0,0">
+                            <ListBox x:Name="IssueItems" MaxHeight="240" Background="{DynamicResource CardSubtleBackgroundBrush}"
+                                     Foreground="{DynamicResource PrimaryTextBrush}" BorderThickness="0"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap" Padding="6,4"/></DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Expander>
+                        <Button x:Name="OpenRecycleBinButton" HorizontalAlignment="Left" Margin="0,12,0,0"
+                                Content="{loc:Text 打开回收站}" Style="{StaticResource CleanupButton}" Click="OpenRecycleBin_OnClick"/>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+            </DockPanel>
+        </Border>
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Name="SelectionText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
+                    <Hyperlink Foreground="{DynamicResource LinkBrush}" Click="OpenStorage_OnClick">
+                        <Run Text="{loc:Text 清理 Windows 更新等系统文件}"/>
+                    </Hyperlink>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                <Button x:Name="StopButton" Content="{loc:Text 停止}" Visibility="Collapsed" Style="{StaticResource CleanupButton}" Click="Stop_OnClick"/>
+                <Button x:Name="CleanButton" Content="{loc:Text 清理选中项}" IsEnabled="False" Style="{StaticResource CleanupPrimaryButton}" Click="Clean_OnClick"/>
+                <Button Content="{loc:Text 关闭}" Margin="8,0,0,0" Style="{StaticResource CleanupButton}" Click="Close_OnClick"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

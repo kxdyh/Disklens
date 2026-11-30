@@ -21,7 +21,7 @@ public sealed partial class MainWindowViewModel
     {
         ReanalyzeWithoutMemoryCommand = new AsyncRelayCommand(ReanalyzeCheckedItemsAsync,
             () => ScanRoot is not null && !IsScanning && !IsAnalyzing && !IsRefreshing
-                && !IsAiSetupOpen && (!IsReanalysisSelectionMode || SelectedReanalysisCount > 0));
+                && !IsAiSetupOpen && !IsCustomCleanupSelectionMode && (!IsReanalysisSelectionMode || SelectedReanalysisCount > 0));
         ToggleReanalysisSelectionCommand = new RelayCommand(parameter =>
         {
             if (parameter is string path) ToggleReanalysisSelection(path);

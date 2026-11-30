@@ -249,6 +249,12 @@ public partial class MainWindow : Window
                     viewModel.CloseSettingsCommand.Execute(null);
                     e.Handled = true;
                 }
+                else if (viewModel.IsCustomCleanupSelectionMode)
+                {
+                    if (viewModel.CancelCustomCleanupSelectionCommand.CanExecute(null))
+                        viewModel.CancelCustomCleanupSelectionCommand.Execute(null);
+                    e.Handled = true;
+                }
                 else if (viewModel.IsFocusMode)
                 {
                     viewModel.ExitFocusMode();

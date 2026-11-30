@@ -2,6 +2,11 @@
 
 [简体中文](CHANGELOG.md) · [Website & release archive](https://disklens.site/#releases)
 
+## 1.1.6 — 2026-11-30
+
+- Add Safe Cleanup with checks for common temporary files, app caches, and logs, plus a Select all checkbox.
+- Save multiple files and folders to a cleanup list from the space map. Matching items are selected on opening, and the list is kept across updates.
+
 ## 1.1.5 — 2026-11-28
 
 - Retry failed cloud experience uploads in the background at one-minute intervals, up to three times.

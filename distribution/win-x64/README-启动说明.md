@@ -1,14 +1,14 @@
-# DiskLens 1.1.5 · Windows x64 启动说明
+# DiskLens 1.1.6 · Windows x64 启动说明
 
-发布日期：2026-11-28。适用于 Windows 10 / 11 x64。
+发布日期为 2026-11-30。适用于 Windows 10 / 11 x64。
 
-本目录保留启动说明。可运行的安装包和免安装 ZIP 请从 [1.1.5 发行页](https://github.com/kxdyh/Disklens/releases/tag/v1.1.5)或[官网](https://disklens.site/#download)下载；仓库自动生成的源码压缩包需自行构建。
+可运行的安装包和免安装 ZIP 可从 [1.1.6 发行页](https://github.com/kxdyh/Disklens/releases/tag/v1.1.6)或[官网](https://disklens.site/#download)下载。仓库自动生成的源码压缩包需自行构建。
 
 ## 安装与启动
 
 1. 退出正在运行的 DiskLens。
-2. 使用安装包时，运行 [DiskLens-Setup-1.1.5-x64.exe](https://disklens.site/#download)，完成安装后从快捷方式启动。
-3. 使用免安装 ZIP `DiskLens-1.1.5-win-x64.zip` 时，将整个文件夹完整解压到空间充足的位置，再双击 `DiskLens.App.exe`。请保留同目录内的依赖文件。
+2. 使用安装包时，运行 [DiskLens-Setup-1.1.6-x64.exe](https://disklens.site/#download)，完成安装后从快捷方式启动。
+3. 使用免安装 ZIP `DiskLens-1.1.6-win-x64.zip` 时，将整个文件夹完整解压到空间充足的位置，再双击 `DiskLens.App.exe`。请保留同目录内的依赖文件。
 4. 如 Windows 显示权限确认，请核实程序来源后再继续。
 
 官方 Windows x64 发行包包含运行环境，无需另外安装 .NET。升级后继续使用原有用户数据位置中的设置、模型连接和分析缓存。普通发行包不附带用户 API 密钥或运营管理凭据。
@@ -25,6 +25,10 @@
 - 云端连接沿用已交付桌面版的实现：首次直连候选探测、连接复用及网络变化后重选；本次同步相应公开源码。
 
 快捷键：`Ctrl+T` 新扫描，`Ctrl+Tab` 切换任务，`Ctrl+W` 关闭任务，`Ctrl+1` 首页，`Ctrl+Home` 回到当前扫描根目录。
+
+## 一键安全清理
+
+首页可检查常见临时文件、应用缓存和日志，支持全选。在空间地图可批量加入常用文件或文件夹。之后打开清理窗口时，完整路径和项目类型匹配的条目会自动勾选。执行前仍需确认。自定义清单随 Windows 用户的应用数据保留。
 
 ## 手动回收规则
 

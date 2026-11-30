@@ -12,7 +12,7 @@ Windows 10 / 11 · x64 · Free for noncommercial use
 
 </div>
 
-> **Current version: 1.1.5 (2026-11-28).** [Windows x64 installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-Setup-1.1.5-x64.exe) · [Portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-1.1.5-win-x64.zip) · [Website](https://disklens.site/) · [Changelog](CHANGELOG.en.md). The [1.0.0 preview](https://github.com/kxdyh/Disklens/releases/tag/v2026.11.06-preview) remains available in release history.
+> **Current version 1.1.6 (2026-11-30).** [Windows x64 installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe) · [Portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip) · [Website](https://disklens.site/) · [Changelog](CHANGELOG.en.md). The [1.0.0 preview](https://github.com/kxdyh/Disklens/releases/tag/v2026.11.06-preview) remains available in release history.
 
 ![DiskLens cloud experience labels, folder navigation, hover summaries and detailed analysis](assets/demos/cloud-experience-labels.gif)
 
@@ -29,6 +29,7 @@ DiskLens turns the disk usage of files and folders into rectangular blocks. Find
 | Concurrent scans | Run up to 3 scans at once and switch between them using tabs |
 | Folder navigation & pagination | See the top 50 items at each level, then page through the remaining items |
 | Focus view | Expand the space map for full-screen browsing |
+| Safe cleanup | Check common caches, temporary files, and logs, and save recurring cleanup paths from the space map |
 | Light & dark themes | Choose the appearance that suits your workspace |
 | Optional AI assistance | Configure your own DeepSeek or OpenAI-compatible service and explicitly request an analysis |
 
@@ -52,12 +53,14 @@ These landscape recordings show the app in light and dark themes. They have been
 
 ## Download & get started
 
-1. Download the [DiskLens 1.1.5 Windows x64 installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-Setup-1.1.5-x64.exe) or [portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.5/DiskLens-1.1.5-win-x64.zip). Downloads are also available on the [website](https://disklens.site/#download).
+1. Download the [DiskLens 1.1.6 Windows x64 installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe) or [portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip). Downloads are also available on the [website](https://disklens.site/#download).
 2. Close any running DiskLens instance and run the installer. For the ZIP, extract it completely and run `DiskLens.App.exe`; no installation is needed.
 3. Choose a drive or folder to scan, then browse its space usage when the scan finishes.
 4. To use AI assistance, configure your own service endpoint, model, and API key in Settings, then explicitly request an analysis.
 
 If a browser security warning prevents the installer download, download the ZIP, extract it completely, and run the app.
+
+Open Safe cleanup from Home to review results and choose what to clean. Use Add to cleanup list in the space map to save recurring paths. The next time you open Safe cleanup, entries with the same path and type will be selected. Cleanup requires confirmation, and the list is kept with your Windows user's app data.
 
 The package includes its runtime and supports Windows 10 / 11 x64. Shared experience is off by default; see [how matching and privacy work](SHARED-EXPERIENCE.en.md).
 

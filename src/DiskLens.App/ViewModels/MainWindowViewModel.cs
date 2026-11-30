@@ -151,7 +151,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         CancelScanCommand = new RelayCommand(CancelCurrentWork, () => IsScanning || IsAnalyzing || IsScanQueued || IsRefreshing);
         ShowScanNavigationNoticeCommand = new RelayCommand(() => IsScanNavigationNoticeOpen = true, () => IsScanning);
         CloseScanNavigationNoticeCommand = new RelayCommand(() => IsScanNavigationNoticeOpen = false);
-        AnalyzeCommand = new AsyncRelayCommand(AnalyzeOrConfigureAsync, () => ScanRoot is not null && !IsScanning && !IsAnalyzing && !IsRefreshing && !IsAiSetupOpen && !IsScanReportOpen && !IsReanalysisSelectionMode);
+        AnalyzeCommand = new AsyncRelayCommand(AnalyzeOrConfigureAsync, () => ScanRoot is not null && !IsScanning && !IsAnalyzing && !IsRefreshing && !IsAiSetupOpen && !IsScanReportOpen && !IsReanalysisSelectionMode && !IsCustomCleanupSelectionMode);
         OpenAiSetupCommand = new RelayCommand(OpenAiSetup, () => ScanRoot is not null && !IsScanning && !IsAnalyzing && !IsRefreshing && !IsAiSetupOpen && !IsScanReportOpen);
         ConfigureAiConnectionCommand = new RelayCommand(OpenAiSetupFromSettings, () => !IsScanning && !IsAnalyzing && !IsAiSetupOpen);
         CloseAiSetupCommand = new RelayCommand(CloseAiSetup, () => !IsAiSetupSaving);
@@ -196,6 +196,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         InitializeScanReportCommands();
         InitializeRefreshCommands();
         InitializeSharedKnowledgeCommands();
+        InitializeCustomCleanupSelection();
         InitializeSettingsNavigation();
         InitializeRecycling();
     }
@@ -340,7 +341,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public string ScanDiscoveredSizeText => FormatBytes(GetDisplayedDiscoveredBytes());
 
-    public bool IsTreemapContextMenuEnabled => !IsExplorerGuideOpen;
+    public bool IsTreemapContextMenuEnabled => !IsExplorerGuideOpen && !IsCustomCleanupSelectionMode;
 
     public bool IsScanLocationPickerOpen
     {
@@ -945,6 +946,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 ClearSharedMissingState();
                 ResetReanalysisSelection();
+                if (value is null) ResetCustomCleanupSelection();
                 _snapshotGeneration = Interlocked.Increment(ref _snapshotCounter);
                 RefreshVisibleAnalysisItems();
                 RebuildVisualExplorerItems();
@@ -3040,6 +3042,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private void RaiseCommandStateChanged()
     {
+        if (IsScanning) ResetCustomCleanupSelection();
+        RaiseCustomCleanupCommands();
         ReanalyzeWithoutMemoryCommand?.RaiseCanExecuteChanged();
         ToggleReanalysisSelectionCommand?.RaiseCanExecuteChanged();
         CancelReanalysisSelectionCommand?.RaiseCanExecuteChanged();

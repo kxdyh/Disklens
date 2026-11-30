@@ -14,7 +14,17 @@ namespace DiskLens.App.Controls;
 
 public sealed class HomeLandingControl : UserControl
 {
+    public event RoutedEventHandler? SafeCleanupRequested;
+
     private sealed record MovingArtworkPart(FrameworkElement Element, TranslateTransform Offset, double BaseOpacity);
+
+    private sealed class MovingButton(Button button)
+    {
+        public Button Button { get; } = button;
+        public TranslateTransform Transform { get; } = (TranslateTransform)button.RenderTransform;
+        public Vector Offset { get; set; }
+        public Vector Target { get; set; }
+    }
 
     public static readonly DependencyProperty StartScanCommandProperty = DependencyProperty.Register(
         nameof(StartScanCommand), typeof(ICommand), typeof(HomeLandingControl), new PropertyMetadata(null, OnCommandsChanged));
@@ -23,6 +33,7 @@ public sealed class HomeLandingControl : UserControl
         nameof(BrowseFolderCommand), typeof(ICommand), typeof(HomeLandingControl), new PropertyMetadata(null, OnCommandsChanged));
 
     private readonly Dictionary<string, List<MovingArtworkPart>> _movingArtwork = [];
+    private readonly List<MovingButton> _movingButtons = [];
     private HomeArtworkRenderer? _artworkRenderer;
     private Button? _primaryButton;
     private Button? _folderButton;
@@ -30,12 +41,6 @@ public sealed class HomeLandingControl : UserControl
     private Viewbox? _artwork;
     private StackPanel? _headline;
     private TextBlock? _description;
-    private TranslateTransform? _primaryButtonOffset;
-    private TranslateTransform? _folderButtonOffset;
-    private Vector _targetPrimaryOffset;
-    private Vector _targetFolderOffset;
-    private Vector _primaryOffset;
-    private Vector _folderOffset;
     private double _targetArtworkProgress;
     private double _artworkProgress;
     private TimeSpan? _lastRenderTime;
@@ -85,7 +90,6 @@ public sealed class HomeLandingControl : UserControl
     {
         StopPointerMotion();
         _reduceMotion = reduceMotion;
-        _targetPrimaryOffset = _targetFolderOffset = _primaryOffset = _folderOffset = default;
         _targetArtworkProgress = _artworkProgress = 0;
         _variant = ThemeCatalog.Normalize(themeId) switch
         {
@@ -112,6 +116,7 @@ public sealed class HomeLandingControl : UserControl
     private void Build()
     {
         _movingArtwork.Clear();
+        _movingButtons.Clear();
         var foreground = ResourceBrush("PrimaryTextBrush");
         var muted = ResourceBrush("SecondaryTextBrush");
         var accent = ResourceBrush("AccentBrush");
@@ -195,7 +200,7 @@ public sealed class HomeLandingControl : UserControl
         _description.MaxWidth = 430;
         copy.Children.Add(_description);
 
-        var actions = new StackPanel
+        var actions = new WrapPanel
         {
             Orientation = Orientation.Horizontal,
             VerticalAlignment = VerticalAlignment.Center,
@@ -211,8 +216,11 @@ public sealed class HomeLandingControl : UserControl
         _folderButton.Command = BrowseFolderCommand;
         actions.Children.Add(_primaryButton);
         actions.Children.Add(_folderButton);
-        _primaryButtonOffset = (TranslateTransform)_primaryButton.RenderTransform;
-        _folderButtonOffset = (TranslateTransform)_folderButton.RenderTransform;
+        var cleanupButton = CreateButton(L.T("一键安全清理"), primary: false, foreground, highlight);
+        cleanupButton.Click += (_, args) => SafeCleanupRequested?.Invoke(this, args);
+        actions.Children.Add(cleanupButton);
+        foreach (Button button in actions.Children)
+            _movingButtons.Add(new MovingButton(button));
 
         if (_variant == 3)
         {
@@ -429,7 +437,8 @@ public sealed class HomeLandingControl : UserControl
 
     private void OnPointerLeftControl(object sender, MouseEventArgs e)
     {
-        _targetPrimaryOffset = _targetFolderOffset = default;
+        foreach (var button in _movingButtons)
+            button.Target = default;
         if (_reduceMotion)
         {
             AdvancePointerMotion(1);
@@ -441,8 +450,8 @@ public sealed class HomeLandingControl : UserControl
 
     private void SetPointerTargets(Point pointer)
     {
-        _targetPrimaryOffset = ButtonOffsetNearPointer(_primaryButton, pointer);
-        _targetFolderOffset = ButtonOffsetNearPointer(_folderButton, pointer);
+        foreach (var button in _movingButtons)
+            button.Target = ButtonOffsetNearPointer(button.Button, pointer);
 
         if (_artwork is null || _artwork.ActualWidth <= 0 || _artwork.ActualHeight <= 0)
         {
@@ -456,9 +465,9 @@ public sealed class HomeLandingControl : UserControl
         }
     }
 
-    private Vector ButtonOffsetNearPointer(Button? button, Point pointer)
+    private Vector ButtonOffsetNearPointer(Button button, Point pointer)
     {
-        if (button is null || button.ActualWidth <= 0 || button.ActualHeight <= 0)
+        if (button.ActualWidth <= 0 || button.ActualHeight <= 0)
         {
             return default;
         }
@@ -511,29 +520,24 @@ public sealed class HomeLandingControl : UserControl
     private void AdvancePointerMotion(double deltaSeconds)
     {
         var amount = _reduceMotion ? 1 : 1 - Math.Exp(-24 * Math.Clamp(deltaSeconds, 0, 1));
-        _primaryOffset += (_targetPrimaryOffset - _primaryOffset) * amount;
-        _folderOffset += (_targetFolderOffset - _folderOffset) * amount;
-        _artworkProgress += (_targetArtworkProgress - _artworkProgress) * amount;
-
-        if (VectorNear(_primaryOffset, _targetPrimaryOffset) && VectorNear(_folderOffset, _targetFolderOffset)
-            && Math.Abs(_artworkProgress - _targetArtworkProgress) < .001)
+        var buttonsAtRest = true;
+        foreach (var button in _movingButtons)
         {
-            _primaryOffset = _targetPrimaryOffset;
-            _folderOffset = _targetFolderOffset;
+            button.Offset += (button.Target - button.Offset) * amount;
+            if (VectorNear(button.Offset, button.Target))
+                button.Offset = button.Target;
+            else
+                buttonsAtRest = false;
+
+            button.Transform.X = button.Offset.X;
+            button.Transform.Y = button.Offset.Y;
+        }
+
+        _artworkProgress += (_targetArtworkProgress - _artworkProgress) * amount;
+        if (buttonsAtRest && Math.Abs(_artworkProgress - _targetArtworkProgress) < .001)
+        {
             _artworkProgress = _targetArtworkProgress;
             StopPointerMotion();
-        }
-
-        if (_primaryButtonOffset is { } primary)
-        {
-            primary.X = _primaryOffset.X;
-            primary.Y = _primaryOffset.Y;
-        }
-
-        if (_folderButtonOffset is { } folder)
-        {
-            folder.X = _folderOffset.X;
-            folder.Y = _folderOffset.Y;
         }
 
         ApplyArtworkProgress(_artworkProgress);

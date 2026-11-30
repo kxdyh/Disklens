@@ -90,6 +90,11 @@ public sealed class TreemapControl : FrameworkElement
         new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
     public static readonly DependencyProperty ToggleReanalysisSelectionCommandProperty = DependencyProperty.Register(
         nameof(ToggleReanalysisSelectionCommand), typeof(ICommand), typeof(TreemapControl), new FrameworkPropertyMetadata(null));
+    public static readonly DependencyProperty CustomCleanupSelectedPathsProperty = DependencyProperty.Register(
+        nameof(CustomCleanupSelectedPaths), typeof(IReadOnlySet<string>), typeof(TreemapControl),
+        new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsRender));
+    public static readonly DependencyProperty ToggleCustomCleanupSelectionCommandProperty = DependencyProperty.Register(
+        nameof(ToggleCustomCleanupSelectionCommand), typeof(ICommand), typeof(TreemapControl), new FrameworkPropertyMetadata(null));
 
     public static readonly DependencyProperty MaxDepthProperty =
         DependencyProperty.Register(
@@ -232,6 +237,18 @@ public sealed class TreemapControl : FrameworkElement
         set => SetValue(ToggleReanalysisSelectionCommandProperty, value);
     }
 
+    public IReadOnlySet<string>? CustomCleanupSelectedPaths
+    {
+        get => (IReadOnlySet<string>?)GetValue(CustomCleanupSelectedPathsProperty);
+        set => SetValue(CustomCleanupSelectedPathsProperty, value);
+    }
+
+    public ICommand? ToggleCustomCleanupSelectionCommand
+    {
+        get => (ICommand?)GetValue(ToggleCustomCleanupSelectionCommandProperty);
+        set => SetValue(ToggleCustomCleanupSelectionCommandProperty, value);
+    }
+
     public int MaxDepth
     {
         get => (int)GetValue(MaxDepthProperty);
@@ -331,7 +348,8 @@ public sealed class TreemapControl : FrameworkElement
             DrawRectangle(
                 drawingContext,
                 rectangle,
-                isSelected: IsSameNode(rectangle.Node, SelectedNode),
+                isSelected: IsSameNode(rectangle.Node, SelectedNode)
+                    || CustomCleanupSelectedPaths?.Contains(rectangle.Node.Path) == true,
                 opacity: opacity,
                 transitionProgress: transitionProgress);
         }
@@ -432,6 +450,19 @@ public sealed class TreemapControl : FrameworkElement
         }
 
         SelectNode(hitNode);
+        if (CustomCleanupSelectedPaths is not null && hitNode is not null)
+        {
+            if (DisplayNodeMetadata.IsOverflow(hitNode))
+            {
+                if (e.ClickCount == 1) EnterDirectory(hitNode);
+            }
+            else if (e.ClickCount == 1)
+            {
+                ToggleCustomCleanupNode(hitNode);
+            }
+            e.Handled = true;
+            return;
+        }
         if (IsReanalysisSelectionMode)
         {
             if (e.ClickCount == 1) ToggleReanalysisNode(hitNode);
@@ -467,6 +498,13 @@ public sealed class TreemapControl : FrameworkElement
         }
 
         SelectNode(node);
+        if (CustomCleanupSelectedPaths is not null)
+        {
+            if (e.Key == Key.Enter && node.IsDirectory) EnterDirectory(node);
+            else ToggleCustomCleanupNode(node);
+            e.Handled = true;
+            return;
+        }
         if (IsReanalysisSelectionMode)
         {
             ToggleReanalysisNode(node);
@@ -501,6 +539,12 @@ public sealed class TreemapControl : FrameworkElement
         if (node is null || DisplayNodeMetadata.IsOverflow(node)) return;
         if (ToggleReanalysisSelectionCommand?.CanExecute(node.Path) == true)
             ToggleReanalysisSelectionCommand.Execute(node.Path);
+    }
+
+    private void ToggleCustomCleanupNode(FileSystemNode node)
+    {
+        if (ToggleCustomCleanupSelectionCommand?.CanExecute(node.Path) == true)
+            ToggleCustomCleanupSelectionCommand.Execute(node.Path);
     }
 
     protected override void OnMouseRightButtonUp(MouseButtonEventArgs e)
@@ -919,7 +963,7 @@ public sealed class TreemapControl : FrameworkElement
     private void DrawReanalysisCheck(DrawingContext context, TreemapRectangle rectangle, Rect bounds)
     {
         if (!CanRenderReanalysisCheck(rectangle.Node, bounds)) return;
-        var isChecked = ReanalysisSelectedPaths?.Contains(rectangle.Node.Path) == true;
+        var isChecked = (CustomCleanupSelectedPaths ?? ReanalysisSelectedPaths)?.Contains(rectangle.Node.Path) == true;
         var box = new Rect(bounds.Right - 25, bounds.Y + 7, 18, 18);
         var ink = ThemeLabelBrush ?? Brushes.WhiteSmoke;
         var fill = isChecked ? ink : ThemeCanvasBrush ?? CanvasBrush;
@@ -937,8 +981,10 @@ public sealed class TreemapControl : FrameworkElement
     }
 
     private bool CanRenderReanalysisCheck(FileSystemNode node, Rect bounds) =>
-        IsReanalysisSelectionMode && !DisplayNodeMetadata.IsOverflow(node)
-        && bounds.Width >= 38 && bounds.Height >= 42 && !HasVisibleChildren(node.Path);
+        bounds.Width >= 38 && bounds.Height >= 42 && !HasVisibleChildren(node.Path)
+        && (CustomCleanupSelectedPaths is not null
+            ? !node.RiskTags.Contains(DisplayNodeMetadata.AggregateRiskTag) && ToggleCustomCleanupSelectionCommand?.CanExecute(node.Path) == true
+            : IsReanalysisSelectionMode && !DisplayNodeMetadata.IsOverflow(node));
 
     private void DrawLabel(
         DrawingContext drawingContext,

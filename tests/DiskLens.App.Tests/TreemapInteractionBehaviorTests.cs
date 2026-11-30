@@ -217,6 +217,32 @@ public sealed class TreemapInteractionBehaviorTests
         Assert.Same(root, vm.CurrentRoot);
     });
 
+    [Fact]
+    public void Custom_cleanup_mode_toggles_files_and_folders_on_single_click() => OnSta(() =>
+    {
+        var file = File(@"E:\Treemap-fixture\cache.log", "运行日志");
+        var folder = Folder(@"E:\Treemap-fixture\old-reports");
+        var root = Folder(@"E:\Treemap-fixture", file, folder);
+        using var vm = CreateViewModel(root);
+        var treemap = BindTreemap(vm);
+        treemap.SetBinding(TreemapControl.CustomCleanupSelectedPathsProperty,
+            new Binding(nameof(vm.CustomCleanupSelectedPaths)) { Source = vm });
+        treemap.ToggleCustomCleanupSelectionCommand = vm.ToggleCustomCleanupSelectionCommand;
+        vm.BeginCustomCleanupSelectionCommand.Execute(null);
+
+        Click(treemap, file, 1);
+        Click(treemap, folder, 1);
+        Click(treemap, folder, 2);
+        Assert.Equal(2, vm.CustomCleanupSelectionCount);
+        Assert.Contains(file.Path, vm.CustomCleanupSelectedPaths!);
+        Assert.Contains(folder.Path, vm.CustomCleanupSelectedPaths!);
+        Assert.Same(root, vm.CurrentRoot);
+        Click(treemap, file, 1);
+        Assert.DoesNotContain(file.Path, vm.CustomCleanupSelectedPaths!);
+        vm.CancelCustomCleanupSelectionCommand.Execute(null);
+        Assert.Null(treemap.CustomCleanupSelectedPaths);
+    });
+
     private static TreemapControl BindTreemap(MainWindowViewModel vm)
     {
         var treemap = new TreemapControl { EnableViewportTransitions = false, Focusable = true };
