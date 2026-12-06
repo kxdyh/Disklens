@@ -1,6 +1,7 @@
 {
   "name": "disklens-site-stats",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": { "test": "node --test test/*.test.mjs", "check": "tsc --noEmit" },

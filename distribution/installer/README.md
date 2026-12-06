@@ -23,4 +23,4 @@
 
 发布目录须包含 `DiskLens.App.exe`、`LICENSE`、`使用说明.md`、`UserGuide.en.md`、`NOTICE.md`、`THIRD-PARTY-NOTICES.txt`。构建脚本会核对应用版本、生成组件清单、编译安装包，并生成 SHA-256 校验文件。脚本仅生成安装包；官网和 GitHub 发行页另提供免安装 ZIP。不发布 PDB、私有控制台或管理凭据。
 
-程序源码及安装脚本采用 PolyForm Noncommercial License 1.0.0；官方赞赏组件继续由作者独立维护。
+程序源码及安装脚本采用 MIT 许可证。安装向导展示发布目录中的 `LICENSE`，并随程序安装此文件。官方赞赏组件由作者独立维护。[MIT 许可证全文](../../LICENSE)

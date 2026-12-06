@@ -6,6 +6,7 @@
 
 - Add Safe Cleanup with checks for common temporary files, app caches, and logs, plus a Select all checkbox.
 - Save multiple files and folders to a cleanup list from the space map. Matching items are selected on opening, and the list is kept across updates.
+- Switch the project to the MIT License, which permits commercial use.
 
 ## 1.1.5 — 2026-11-28
 
@@ -27,7 +28,7 @@
 
 ## 1.1.1 — 2026-11-18 (source release)
 
-- Publish the Windows client, scan and AI core, and public cloud service under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+- Publish the source code for the Windows client, scan and AI core, and public cloud service.
 - The client includes Chinese and English UI and analysis text, cloud path index matching, filtering by deletion advice, and announcements.
 - Fix gaps around the maximized window on affected Windows display setups. The [website](https://disklens.site/) lists the current official installer and update information.
 

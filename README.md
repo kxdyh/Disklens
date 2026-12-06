@@ -8,7 +8,7 @@ Windows 磁盘空间可视化工具，支持云端经验、可选 AI 分析和�
 
 [官网与下载](https://disklens.site/) · [更新日志](CHANGELOG.md) · [历史发行](https://github.com/kxdyh/Disklens/releases) · [问题反馈](https://github.com/kxdyh/Disklens/issues) · [English](README.en.md)
 
-Windows 10 / 11 · x64 · 非商业用途免费
+Windows 10 / 11 · x64 · MIT 许可证
 
 </div>
 
@@ -97,7 +97,7 @@ DiskLens 把文件和文件夹绘制成空间地图。从占用最大的文件�
 
 ### 源码与许可
 
-DiskLens 可免费用于非商业用途。仓库中的 DiskLens 源码按 **PolyForm Noncommercial License 1.0.0** 提供，商业使用需另行获得作者授权。第三方组件适用各自的许可。[许可证全文](LICENSE) · [版权与授权说明](NOTICE.md)
+DiskLens 源码与官方发行包采用 **MIT 许可证**，允许商用、修改和再分发。分发软件或其主要部分时须保留版权与许可声明。第三方组件适用各自的许可。[许可证全文](LICENSE) · [版权与许可说明](NOTICE.md)
 
 ### 作者独立维护的组件
 

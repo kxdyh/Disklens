@@ -40,7 +40,7 @@ DiskLens 不会自动删除文件。位置风险和 AI 分析结论仅供参考�
 
 ## 源码与许可
 
-DiskLens 可免费用于非商业用途，仓库中的 DiskLens 源码按 [PolyForm Noncommercial License 1.0.0](../../LICENSE) 提供。商业用途需要另行取得作者授权。分发时请随附 `LICENSE` 和 `NOTICE.md`，完整版权及授权说明见 [NOTICE.md](../../NOTICE.md)。
+DiskLens 采用 MIT 许可证，允许商业使用。分发时请随附 `LICENSE` 和 `NOTICE.md`。[MIT 许可证全文](../../LICENSE) · [版权与许可说明](../../NOTICE.md)
 
 作者独立维护的私有运营控制台仅用于发布版本、公告和控制云端经验功能的新用户加入；加入控制不影响已开启功能的用户。控制台及管理凭据不随源码或普通用户发行包分发。
 

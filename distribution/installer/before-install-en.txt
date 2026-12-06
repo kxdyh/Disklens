@@ -20,7 +20,7 @@ After a successful installation, Setup removes verified obsolete application com
 
 Uninstalling removes program files and shortcuts. It preserves your settings, API key, analysis cache, and sharing credentials.
 
-DiskLens is free for noncommercial use under the PolyForm Noncommercial License 1.0.0. Separate permission is required for commercial use.
+DiskLens is distributed under the MIT License, which permits commercial use.
 Source code and license: https://github.com/kxdyh/Disklens
 The maintainer keeps the operations console and the official release's donation component separate.
 Copyright (C) 2026 kxdyh.

@@ -20,7 +20,7 @@ DiskLens 磁盘透镜 1.1.6
 
 卸载只移除安装的程序和快捷方式，不删除你的配置、API 密钥或分析缓存。
 
-DiskLens 可免费用于非商业用途，采用 PolyForm Noncommercial License 1.0.0。商业用途需另行取得作者授权。
+DiskLens 采用 MIT 许可证，允许商业使用。
 DiskLens 源码及许可：https://github.com/kxdyh/Disklens
 运营控制台与官方发行版的“为爱发电”组件由作者独立维护。
 Copyright (C) 2026 kxdyh.

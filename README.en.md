@@ -8,7 +8,7 @@ A visual disk space analyzer for Windows with shared cloud knowledge, optional A
 
 [Website & download](https://disklens.site/) · [Changelog](CHANGELOG.en.md) · [Release history](https://github.com/kxdyh/Disklens/releases) · [Issues](https://github.com/kxdyh/Disklens/issues) · [简体中文](README.md)
 
-Windows 10 / 11 · x64 · Free for noncommercial use
+Windows 10 / 11 · x64 · MIT License
 
 </div>
 
@@ -97,7 +97,7 @@ Windows requests administrator permission when the app starts so DiskLens can re
 
 ### Source code and license
 
-DiskLens is free for noncommercial use. The DiskLens source in this repository is provided under the **PolyForm Noncommercial License 1.0.0**. Commercial use requires separate permission from the author. Third-party components retain their own licenses. [License](LICENSE) · [Copyright and licensing notice](NOTICE.md)
+The DiskLens source code and official releases are available under the **MIT License**, which permits commercial use, modification, and redistribution. Keep the copyright and license notices in copies or substantial portions of the software. Third-party components retain their own licenses. [License](LICENSE) · [Copyright and licensing notice](NOTICE.md)
 
 ### Components maintained by the author
 
