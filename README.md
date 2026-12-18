@@ -15,6 +15,8 @@ Windows 10 / 11 · x64 · MIT 许可证
 > **当前版本 1.1.7**（2026-12-18）
 >
 > [Windows 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-Setup-1.1.7-x64.exe) · [免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-1.1.7-win-x64.zip)
+>
+> **本版新增：批量删除。** 在空间地图中点击「批量删除」，勾选文件或文件夹，核对路径、数量和大小后一次移入 Windows 回收站。不会永久删除，也不会改动已保存的清理清单。
 
 ## 1. 解决的问题
 

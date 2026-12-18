@@ -15,6 +15,8 @@ Windows 10 / 11 · x64 · MIT License
 > **Current version 1.1.7** (2026-12-18)
 >
 > [Windows installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-Setup-1.1.7-x64.exe) · [Portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-1.1.7-win-x64.zip)
+>
+> **New in this release: Batch delete.** In the space map, choose **Batch delete**, check the files and folders, then review their paths, count and size before moving them to the Windows Recycle Bin together. This does not permanently delete files or change your saved cleanup list.
 
 ## 1. Problems DiskLens solves
 
