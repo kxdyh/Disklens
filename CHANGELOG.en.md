@@ -2,6 +2,10 @@
 
 [简体中文](CHANGELOG.md) · [Website & release archive](https://disklens.site/#releases)
 
+## 1.1.7 — 2026-12-18
+
+- Added Batch delete to the space map. Select files and folders, review their paths, count and size, then move them to the Recycle Bin together. Overlapping selections are counted once. Items that cannot be safely recycled are kept, and saved cleanup lists are unchanged.
+
 ## 1.1.6 — 2026-11-30
 
 - Add Safe Cleanup with checks for common temporary files, app caches, and logs, plus a Select all checkbox.

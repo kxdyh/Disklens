@@ -12,9 +12,9 @@ Windows 10 / 11 · x64 · MIT 许可证
 
 </div>
 
-> **当前版本 1.1.6**（2026-11-30）
+> **当前版本 1.1.7**（2026-12-18）
 >
-> [Windows 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe) · [免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip)
+> [Windows 安装包](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-Setup-1.1.7-x64.exe) · [免安装 ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-1.1.7-win-x64.zip)
 
 ## 1. 解决的问题
 

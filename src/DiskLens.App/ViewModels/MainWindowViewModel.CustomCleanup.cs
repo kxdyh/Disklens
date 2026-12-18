@@ -13,6 +13,13 @@ public sealed partial class MainWindowViewModel
     private Dictionary<string, CustomCleanupEntry>? _customCleanupSelection;
     private bool _isSavingCustomCleanupSelection;
 
+    private bool _batchDeleteSelection;
+    public bool IsBatchDeleteSelectionMode => IsCustomCleanupSelectionMode && _batchDeleteSelection;
+    public bool IsAddToListSelectionMode => IsCustomCleanupSelectionMode && !_batchDeleteSelection;
+    public bool CanReviewBatchDelete => IsBatchDeleteSelectionMode && CanChooseCustomCleanupItems && CustomCleanupSelectionCount > 0;
+    internal IReadOnlyList<CustomCleanupEntry> BatchDeleteEntries() => CanReviewBatchDelete
+        ? _customCleanupSelection!.Values.ToArray() : [];
+    public RelayCommand BeginBatchDeleteSelectionCommand { get; private set; } = null!;
     public bool IsCustomCleanupSelectionMode => _customCleanupSelection is not null;
     public IReadOnlySet<string>? CustomCleanupSelectedPaths { get; private set; }
     public int CustomCleanupSelectionCount => _customCleanupSelection?.Count ?? 0;
@@ -26,15 +33,18 @@ public sealed partial class MainWindowViewModel
 
     private void InitializeCustomCleanupSelection()
     {
-        BeginCustomCleanupSelectionCommand = new RelayCommand(() =>
+        RelayCommand Begin(bool batchDelete) => new(() =>
         {
+            _batchDeleteSelection = batchDelete;
             _customCleanupSelection = new(StringComparer.OrdinalIgnoreCase);
             NotifyCustomCleanupSelectionChanged();
         }, () => CanChooseCustomCleanupItems && !IsCustomCleanupSelectionMode);
+        BeginCustomCleanupSelectionCommand = Begin(false);
+        BeginBatchDeleteSelectionCommand = Begin(true);
         ToggleCustomCleanupSelectionCommand = new RelayCommand(ToggleCustomCleanupSelection,
             parameter => CanChooseCustomCleanupItems && IsCustomCleanupSelectionMode && GetCustomCleanupEntry(parameter) is not null);
         SaveCustomCleanupSelectionCommand = new AsyncRelayCommand(SaveCustomCleanupSelectionAsync,
-            () => CanChooseCustomCleanupItems && CustomCleanupSelectionCount > 0);
+            () => IsAddToListSelectionMode && CanChooseCustomCleanupItems && CustomCleanupSelectionCount > 0);
         CancelCustomCleanupSelectionCommand = new RelayCommand(ResetCustomCleanupSelection,
             () => IsCustomCleanupSelectionMode && !_isSavingCustomCleanupSelection);
     }
@@ -42,6 +52,7 @@ public sealed partial class MainWindowViewModel
     private CustomCleanupEntry? GetCustomCleanupEntry(object? parameter) =>
         parameter is string path && _scanNodeIndex.FindNode(path) is { } node && !IsAggregateNode(node)
         && !DisplayNodeMetadata.IsOverflow(node) && !node.Attributes.HasFlag(FileAttributes.ReparsePoint)
+        && (!IsBatchDeleteSelectionMode || CanRecycleNode(node))
         && _customCleanupStore.CanSave(node.Path) ? new(node.Path, node.IsDirectory) : null;
 
     private void ToggleCustomCleanupSelection(object? parameter)
@@ -87,6 +98,8 @@ public sealed partial class MainWindowViewModel
     {
         CustomCleanupSelectedPaths = _customCleanupSelection?.Keys.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
         OnPropertyChanged(nameof(IsCustomCleanupSelectionMode));
+        OnPropertyChanged(nameof(IsBatchDeleteSelectionMode));
+        OnPropertyChanged(nameof(IsAddToListSelectionMode));
         OnPropertyChanged(nameof(CustomCleanupSelectedPaths));
         OnPropertyChanged(nameof(CustomCleanupSelectionCount));
         OnPropertyChanged(nameof(IsTreemapContextMenuEnabled));
@@ -97,6 +110,8 @@ public sealed partial class MainWindowViewModel
 
     private void RaiseCustomCleanupCommands()
     {
+        OnPropertyChanged(nameof(CanReviewBatchDelete));
+        BeginBatchDeleteSelectionCommand?.RaiseCanExecuteChanged();
         BeginCustomCleanupSelectionCommand?.RaiseCanExecuteChanged();
         ToggleCustomCleanupSelectionCommand?.RaiseCanExecuteChanged();
         SaveCustomCleanupSelectionCommand?.RaiseCanExecuteChanged();

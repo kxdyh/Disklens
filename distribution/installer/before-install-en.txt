@@ -1,4 +1,4 @@
-DiskLens 1.1.6
+DiskLens 1.1.7
 
 Setup copies the application, adds a Start menu shortcut, and provides a standard uninstaller. You can change the destination. A fixed E: or D: drive is preferred when available.
 

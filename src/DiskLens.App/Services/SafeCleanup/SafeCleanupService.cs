@@ -38,6 +38,20 @@ internal sealed class SafeCleanupService
     public Task<CleanupScan> ScanAsync(CancellationToken token) =>
         Task.Run(() => Scan(token), token);
 
+    // Ephemeral user selection: never scan built-in categories or read/write the saved cleanup list.
+    internal Task<CleanupScan> InspectSelectionAsync(IReadOnlyList<CustomCleanupEntry> entries, CancellationToken token) =>
+        Task.Run(() =>
+        {
+            var items = new List<CustomCleanupCheck>();
+            foreach (var entry in entries.DistinctBy(item => item.Path, StringComparer.OrdinalIgnoreCase))
+            {
+                token.ThrowIfCancellationRequested();
+                items.Add(CustomList.CanSave(entry.Path) ? CustomCleanupTarget.Inspect(entry, token)
+                    : new(entry, CustomCleanupStatus.Unavailable));
+            }
+            return new CleanupScan(null, [], 0) { CustomItems = items };
+        }, token);
+
     public Task<CleanupResult> ExecuteAsync(CleanupScan scan, IReadOnlySet<CleanupCategory> categories,
         CleanupMode mode, IProgress<CleanupProgress>? progress, CancellationToken token, IReadOnlySet<string>? customPaths = null)
     {

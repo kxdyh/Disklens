@@ -13,6 +13,7 @@ namespace DiskLens.App;
 public partial class SafeCleanupWindow : Window
 {
     private readonly SafeCleanupService _service;
+    private readonly IReadOnlyList<CustomCleanupEntry>? _batchEntries;
     private readonly ExplorerFileLocationService _locations = new();
     private readonly List<(CleanupGroup Group, CheckBox Selection)> _selections = [];
     private readonly Dictionary<CustomCleanupEntry, CheckBox> _customSelections = [];
@@ -25,13 +26,21 @@ public partial class SafeCleanupWindow : Window
 
     internal event Action<IReadOnlyList<string>>? FilesProcessed;
 
-    internal SafeCleanupWindow(SafeCleanupService service, string theme)
+    internal SafeCleanupWindow(SafeCleanupService service, string theme, IReadOnlyList<CustomCleanupEntry>? batchEntries = null)
     {
         _service = service;
+        _batchEntries = batchEntries?.ToArray();
         Resources.MergedDictionaries.Add(new ResourceDictionary
         { Source = new Uri($"pack://application:,,,/DiskLens.App;component/{ThemeCatalog.GetDictionaryPath(theme)}") });
         InitializeComponent();
         WindowLanguage.Attach(this);
+        if (_batchEntries is not null)
+        {
+            Title = CleanupTitle.Text = L.T("批量删除");
+            CustomHeading.Text = L.T("待确认的项目");
+            CleanButton.Content = L.T("确认移入回收站");
+            SystemStorageLink.Visibility = Visibility.Collapsed;
+        }
         MaxHeight = SystemParameters.WorkArea.Height - 20;
         MaxWidth = SystemParameters.WorkArea.Width - 20;
         Loaded += OnLoaded;
@@ -60,13 +69,15 @@ public partial class SafeCleanupWindow : Window
         CustomHeading.Visibility = RecommendedHeading.Visibility = OptionalHeading.Visibility = ReviewHeading.Visibility = Visibility.Collapsed;
         GroupList.Visibility = Visibility.Visible;
         ResultPanel.Visibility = Visibility.Collapsed;
-        ScopeText.Text = L.T("检查当前 Windows 用户的临时文件、应用缓存和下载残留。");
+        ScopeText.Text = _batchEntries is null ? L.T("检查当前 Windows 用户的临时文件、应用缓存和下载残留。")
+            : L.T("请核对勾选的路径、数量和大小。仅移入回收站，不能回收的项目将保留。");
         StatusText.Text = L.T("正在检查可清理文件…");
         UpdateSelection();
         SetBusy(true, indeterminate: true);
         try
         {
-            var scan = await _service.ScanAsync(activity.Token);
+            var scan = _batchEntries is null ? await _service.ScanAsync(activity.Token)
+                : await _service.InspectSelectionAsync(_batchEntries, activity.Token);
             if (_closed) return;
             _scan = scan;
             if (scan.Volume is { } volume)
@@ -98,7 +109,7 @@ public partial class SafeCleanupWindow : Window
                 ReviewHeading.Visibility = Visibility.Visible;
                 ReviewItems.Items.Add(CreateRecycleBinRow(bin));
             }
-            StatusText.Text = scan.Volume is null
+            StatusText.Text = _batchEntries is not null ? string.Empty : scan.Volume is null
                 ? L.T("此功能当前支持本机 NTFS 磁盘上的标准 Windows 用户目录。")
                 : scan.SkippedLocations > 0
                 ? L.F($"已检查。跳过 {scan.SkippedLocations:N0} 个无法安全读取的位置。")
@@ -273,7 +284,7 @@ public partial class SafeCleanupWindow : Window
         remove.Click += async (_, _) => await RemoveCustomItemAsync(item.Entry, row);
         var header = new DockPanel();
         DockPanel.SetDock(remove, Dock.Right);
-        header.Children.Add(remove);
+        if (_batchEntries is null) header.Children.Add(remove);
         header.Children.Add(title);
         content.Children.Add(header);
         content.Children.Add(Label(item.Path));
@@ -376,7 +387,7 @@ public partial class SafeCleanupWindow : Window
             SelectionText.Text = string.Empty;
             return;
         }
-        if (customPaths.Count > 0)
+        if (customPaths.Count > 0 || _batchEntries is not null)
         {
             var plan = CleanupPlan.Create(scan, selected.Select(group => group.Rule.Category).ToHashSet(), customPaths);
             SelectionText.Text = L.F($"已选 {plan.Count:N0} 项，占用 {FormatBytes(plan.Bytes)}");
@@ -393,7 +404,10 @@ public partial class SafeCleanupWindow : Window
         var categories = SelectedGroups().Select(group => group.Rule.Category).ToHashSet();
         var customPaths = SelectedCustomPaths();
         var plan = CleanupPlan.Create(scan, categories, customPaths);
-        if (plan.Count == 0 || Confirm(plan) is not { } mode) return;
+        if (plan.Count == 0) return;
+        // In batch mode this entire window is the confirmation, including every path and the total.
+        // A deliberate click on “确认移入回收站” is the only destructive entry point.
+        if ((_batchEntries is null ? Confirm(plan) : CleanupMode.Recycle) is not { } mode) return;
 
         using var activity = new CancellationTokenSource();
         _activity = activity;
@@ -417,6 +431,13 @@ public partial class SafeCleanupWindow : Window
                     : L.F($"已处理 {value.Handled:N0} / {value.Total:N0} 个文件…");
             });
             var result = await _service.ExecuteAsync(scan, categories, mode, progress, activity.Token, customPaths);
+            if (_batchEntries is not null)
+            {
+                var preflightIssues = scan.CustomItems.Where(item => item.Status != CustomCleanupStatus.Ready)
+                    .Select(item => new CleanupIssue(item.Path, item.Status == CustomCleanupStatus.Unavailable
+                        ? CleanupOutcome.Unavailable : CleanupOutcome.Changed));
+                result = result with { Issues = preflightIssues.Concat(result.Issues).ToArray() };
+            }
             PresentResult(result);
             if (result.AffectedPaths.Count > 0) FilesProcessed?.Invoke(result.AffectedPaths);
         }

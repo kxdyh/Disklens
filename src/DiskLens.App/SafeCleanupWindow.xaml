@@ -48,7 +48,7 @@
             <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="{loc:Text 重新检查}" Style="{StaticResource CleanupButton}"
                     VerticalAlignment="Center" Margin="12,0,0,0" Click="Refresh_OnClick"/>
             <StackPanel>
-                <TextBlock Text="{loc:Text 一键安全清理}" FontSize="25" FontWeight="SemiBold"/>
+                <TextBlock x:Name="CleanupTitle" Text="{loc:Text 一键安全清理}" FontSize="25" FontWeight="SemiBold"/>
                 <TextBlock x:Name="ScopeText" Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource SecondaryTextBrush}"/>
             </StackPanel>
         </DockPanel>
@@ -107,7 +107,7 @@
             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Name="SelectionText" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
-                <TextBlock Margin="0,4,0,0" TextWrapping="Wrap">
+                <TextBlock x:Name="SystemStorageLink" Margin="0,4,0,0" TextWrapping="Wrap">
                     <Hyperlink Foreground="{DynamicResource LinkBrush}" Click="OpenStorage_OnClick">
                         <Run Text="{loc:Text 清理 Windows 更新等系统文件}"/>
                     </Hyperlink>

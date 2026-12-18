@@ -925,6 +925,11 @@
                                     Command="{Binding BeginCustomCleanupSelectionCommand}" Content="{loc:Text 批量加入清理清单}"
                                     ToolTip="{loc:Text 点选要加入清理清单的文件或文件夹}"
                                     Visibility="{Binding HasScanResult, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Button x:Name="WorkbenchBatchDeleteButton" Margin="8,0,0,0" Padding="12,8"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    Command="{Binding BeginBatchDeleteSelectionCommand}" Content="{loc:Text 批量删除}"
+                                    ToolTip="{loc:Text 勾选文件或文件夹，然后移入回收站}"
+                                    Visibility="{Binding HasScanResult, Converter={StaticResource BoolToVisibilityConverter}}" />
                             <Button x:Name="WorkbenchScanReportButton" Margin="8,0,0,0" Padding="12,8"
                                     Style="{StaticResource SubtleButtonStyle}" Command="{Binding OpenScanReportCommand}"
                                     Content="{loc:Text s347}" ToolTip="{loc:Text s486}"
@@ -993,7 +998,12 @@
                                    Foreground="{DynamicResource SecondaryTextBrush}"
                                    Text="{loc:Bind CustomCleanupSelectionCount, Format=s673}" />
                         <Button Margin="0,0,6,0" Padding="12,7" Content="{loc:Text 加入清单}"
+                                Visibility="{Binding IsAddToListSelectionMode, Converter={StaticResource BoolToVisibilityConverter}}"
                                 Style="{StaticResource SubtleButtonStyle}" Command="{Binding SaveCustomCleanupSelectionCommand}" />
+                        <Button x:Name="ReviewBatchDeleteButton" Margin="0,0,6,0" Padding="12,7"
+                                Content="{loc:Text 删除所选项}" Style="{StaticResource SubtleButtonStyle}"
+                                Visibility="{Binding IsBatchDeleteSelectionMode, Converter={StaticResource BoolToVisibilityConverter}}"
+                                IsEnabled="{Binding CanReviewBatchDelete}" Click="BatchDelete_OnRequested" />
                         <Button Padding="10,7" Content="{loc:Text 取消}" Style="{StaticResource InlineActionButtonStyle}"
                                 Command="{Binding CancelCustomCleanupSelectionCommand}" />
                     </WrapPanel>

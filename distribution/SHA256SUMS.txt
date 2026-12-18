@@ -1,2 +1,2 @@
-58cf282ddd812f26a9b92a6992998f7a45cdd3d3dae5ebfef080410aedb88749  DiskLens-Setup-1.1.6-x64.exe
-752381acc7fca61f93a92e31399c4c580ff60039c63858a1b69d73db037b3396  DiskLens-1.1.6-win-x64.zip
+2adff721075f35cbfef773f290d4e0117b690d08e3f1e98f74a4ad5f2f318fb5  DiskLens-Setup-1.1.7-x64.exe
+dcc841b7b3cf0b196a3fad258f90ba8de6b38b81433f6fcebf8cb9543aa3cd9a  DiskLens-1.1.7-win-x64.zip

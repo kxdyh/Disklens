@@ -12,9 +12,9 @@ Windows 10 / 11 · x64 · MIT License
 
 </div>
 
-> **Current version 1.1.6** (2026-11-30)
+> **Current version 1.1.7** (2026-12-18)
 >
-> [Windows installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-Setup-1.1.6-x64.exe) · [Portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.6/DiskLens-1.1.6-win-x64.zip)
+> [Windows installer](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-Setup-1.1.7-x64.exe) · [Portable ZIP](https://github.com/kxdyh/Disklens/releases/download/v1.1.7/DiskLens-1.1.7-win-x64.zip)
 
 ## 1. Problems DiskLens solves
 
